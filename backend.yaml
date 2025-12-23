@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: leetcode-backend
+  labels:
+    app: leetcode-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: leetcode-backend
+  template:
+    metadata:
+      labels:
+        app: leetcode-backend
+    spec:
+      containers:
+      - name: backend
+        image: leetcode-backend:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: PORT
+          value: "8080"
+
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: leetcode-secrets
+              key: JWT_SECRET
+
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: leetcode-secrets
+              key: DATABASE_URL
+
+        - name: JUDGE0_API_URL
+          value: "http://judge0-server-service:2358"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: leetcode-backend
+spec:
+  selector:
+    app: leetcode-backend
+  ports:
+  - protocol: TCP
+    port: 8080
+    targetPort: 8080

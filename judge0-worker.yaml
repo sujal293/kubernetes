@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: judge0-worker
+  labels:
+    app: judge0-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: judge0-worker
+  template:
+    metadata:
+      labels:
+        app: judge0-worker
+    spec:
+      containers:
+      - name: worker
+        image: judge0/judge0:latest
+        command: ["./scripts/workers"]
+        securityContext:
+          privileged: true
+        env:
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: leetcode-secrets
+              key: REDIS_PASSWORD
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: leetcode-secrets
+              key: POSTGRES_PASSWORD_JUDGE0
+        volumeMounts:
+        - name: config
+          mountPath: /judge0.conf
+          subPath: judge0.conf
+      volumes:
+      - name: config
+        configMap:
+          name: judge0-config
